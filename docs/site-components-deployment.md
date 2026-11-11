@@ -105,7 +105,9 @@ LOG_RELAY_PORT=9871
 # The name of the website
 WEBSITE_NAME=tf2pickup.eu
 
-# Which gamemode to run; possible values: 6v6, 9v9, ultiduo
+# The gamemode of an instance upgraded from version 4; possible values: 6v6, 9v9, ultiduo
+# Read only on the first start of version 5, which turns it into the instance's queue.
+# Queues are managed in the admin panel after that.
 QUEUE_CONFIG=6v6
 
 # Timezone of the server
