@@ -78,6 +78,13 @@ WEBSITE_URL=https://tf2pickup.eu
 # MongoDB connect string
 MONGODB_URI=mongodb://tf2pickup:yoursuperfunnypassword@mongodb/tf2pickup
 
+# Read by the MongoDB container on its first start with an empty volume: it creates the root user
+# and the application user from MONGODB_URI. Keep these in sync with MONGODB_URI.
+MONGODB_ROOT_PASSWORD=yoursuperfunnyrootpassword
+MONGODB_USERNAME=tf2pickup
+MONGODB_PASSWORD=yoursuperfunnypassword
+MONGODB_DATABASE=tf2pickup
+
 # Steam API key
 # Get your key at https://steamcommunity.com/dev/apikey
 STEAM_API_KEY=1234567890ABCDEF1234567890ABCDEF
@@ -501,8 +508,8 @@ Until 5.0 is released, the `latest` tag is version 4. To install a version 5 bet
 If you don't want to use Mumble, feel free to remove the 'mumble-server' part of the file.
 
 :::caution
-Examples below use **[bitnami/mongodb](https://hub.docker.com/r/bitnami/mongodb)** image, which is a hardened non-root image.
-Using it is optional - you are also fine with the official image for this container, however environment variables are named differently.
+Examples below use the **[bitnamilegacy/mongodb](https://hub.docker.com/r/bitnamilegacy/mongodb)** image, which is a hardened non-root image. Bitnami no longer publishes `bitnami/mongodb:4.4` on Docker Hub, and the `bitnamilegacy` copy gets no updates.
+It creates the users from the `MONGODB_*` variables in `.env` on its first start. Using it is optional - you are also fine with the official image for this container, however environment variables are named differently.
 :::
 
 ```docker
@@ -534,7 +541,7 @@ services:
       - ./.env
 
   mongodb:
-    image: bitnami/mongodb:4.4
+    image: bitnamilegacy/mongodb:4.4
     # you can set the tag to the 'latest', '5.0' or '6.0', however it requires your host CPU to have AVX instructions available
     # which is not a case for all hostings, for example Hetzner's VPS support it but Netcup.de's VPS not
     restart: always
@@ -614,7 +621,7 @@ services:
     - ./.env
 
   mongodb:
-    image: bitnami/mongodb:4.4
+    image: bitnamilegacy/mongodb:4.4
     # you can set the tag to the 'latest', '5.0' or '6.0', however it requires your host CPU to have AVX instructions available
     # which is not a case for all hostings, for example Hetzner's VPS support it but Netcup.de's VPS not
     restart: always
@@ -698,7 +705,7 @@ When you have all the configuration files mentioned above ready to go, change `d
 ```docker
   mongodb:
     command: sleep infinity
-    image: bitnami/mongodb:4.4
+    image: bitnamilegacy/mongodb:4.4
     restart: always
     volumes:
     - database-data:/bitnami/mongodb

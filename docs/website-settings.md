@@ -43,7 +43,7 @@ Click a queue's name to open its settings. They are split into three tabs.
 ### General
 
 - **Name**: shown in the queue switcher and on Discord.
-- **Require player verification**: admins must verify each player before they can join this queue. See [Player verification](#player-verification).
+- **Require player verification**: only verified players can join this queue. Players who already have a skill or have played a game are verified automatically. See [Player verification](#player-verification).
 - **Player skill threshold**: players can join this queue only on classes where their skill meets the threshold. Only for auto queues of skill-balanced gamemodes (6v6, 9v9 and 4v4).
 - **Whitelist ID**: the TF2 server whitelist for this queue's games. Leave it empty to use the global one (see [Server whitelist](#server-whitelist)).
 
@@ -80,7 +80,7 @@ To let a player register even though they don't meet these requirements, add the
 
 ### Player verification
 
-Player verification is set per queue (see [General](#general)). If **Require player verification** is enabled on a queue, admins must manually verify each player before they can join that queue. Unverified players will see the queue join buttons disabled. Admins can verify a player directly from their profile page using the **Player verified** checkbox in the admin toolbox.
+Player verification is set per queue (see [General](#general)). If **Require player verification** is enabled on a queue, only verified players can join that queue. While any queue requires verification, the site verifies players automatically once they have a skill assigned or have played a game: when the setting is turned on, and whenever such a player is updated, even right after an admin unchecks their verification. Other players must be verified by an admin. Unverified players will see the queue join buttons disabled. Admins can verify a player directly from their profile page using the **Player verified** checkbox in the admin toolbox.
 
 When a player's verification status changes, a notification is sent to the Discord admin channel (green embed for verified, orange for revoked).
 
@@ -91,13 +91,13 @@ When a player's verification status changes, a notification is sent to the Disco
 - **Default skill for new players**, per gamemode. See [Defining default skill values](/docs/the-most-common-tasks#defining-default-skill-values).
 - **Skill step**: how much the +/− buttons change a skill on a player's admin toolbox.
 - **Skill suggestions (experimental)**, on by default: the admin toolbox on player profile pages shows arrows next to class skill inputs when a player's in-game performance consistently suggests their skill may be miscalibrated. See [Skill suggestions](/docs/the-most-common-tasks#skill-suggestions-experimental).
-- A link to **skill import and export**, for 6v6, 9v9 and 4v4. See [Reviewing skill values](/docs/the-most-common-tasks#reviewing-skill-values) and [Importing skills](/docs/final-touches#importing-skills).
+- A link to **skill import and export**, for 6v6, 9v9 and 4v4. An import replaces a player's whole skill in the gamemode, so keep the values you don't want to change. See [Reviewing skill values](/docs/the-most-common-tasks#reviewing-skill-values) and [Importing skills](/docs/final-touches#importing-skills).
 
 ## Penalties
 
 ### Cooldown bans
 
-When a player is subbed out of a game because they didn't join the game server in time, or didn't come back after leaving it, they get a cooldown ban. Each new offence moves the player one level up, and each level bans for longer. The default levels are:
+When a player who didn't join the game server in time, or didn't come back after leaving it, is replaced by a substitute, they get a cooldown ban. Each new offence moves the player one level up, and each level bans for longer. The default levels are:
 
 | Level | Ban length |
 |:-:|:-:|
@@ -121,8 +121,10 @@ How long a player has to wait after a game ends before they can join a queue aga
 
 **Admin panel → Match rules**:
 
-- **Join gameserver timeout**: how long a player has to join the game server after the game starts. If they don't, they are subbed automatically and get a [cooldown ban](#cooldown-bans). Use 0 to disable.
-- **Rejoin gameserver timeout**: how long a player has to come back after they leave the game server during the match. When it passes, a substitute is requested, and once the substitute joins, the missing player gets a cooldown ban. Use 0 to disable.
+- **Join gameserver timeout**: how long a player has to join the game server after the game starts. When it passes, a substitute is requested, and once a substitute takes the slot, the missing player gets a [cooldown ban](#cooldown-bans). No substitute, no ban.
+- **Rejoin gameserver timeout**: how long a player has to come back after they leave the game server during the match. When it passes, a substitute is requested, and once the substitute joins, the missing player gets a cooldown ban.
+
+Setting either timeout to 0 turns both off: with the join timeout at 0, players who leave aren't substituted automatically either, whatever the rejoin timeout.
 - **Auto force-end threshold**: once this many substitute requests are open at the same time, the game is force-ended automatically. Use 0 to disable.
 
 ## Configuring game servers

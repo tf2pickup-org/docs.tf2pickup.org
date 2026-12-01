@@ -142,7 +142,7 @@ In order to prepare better for the site launch, you can prepare a list of player
 
 Skills can be imported for the skill-balanced gamemodes only: 6v6, 9v9 and 4v4. bball, ultiduo and ultitrio teams are random, so players have no skill there.
 
-The file needs a header row: `steamId`, an optional `name` column, and one column per class of the gamemode. Leave a class empty to skip it. The easiest way to get the right columns is to export the current skills first. The header for each gamemode:
+The file needs a header row: `steamId`, an optional `name` column, and one column per class of the gamemode. A row replaces the player's whole skill in that gamemode, so an empty class cell removes that class's skill: to change only some classes, start from an export and keep the values you don't want to change. Exporting first also gives you the right columns. The header for each gamemode:
 
 - 9v9 (Highlander)
 
@@ -174,7 +174,7 @@ steamId,name,scout,soldier,pyro,demoman,heavy,engineer,medic,sniper,spy
 In order to avoid problems, make sure your file is saved as UTF-8 coded text file.
 :::
 
-To import skills, go to **Admin panel → Skill → Import and export**, pick the gamemode's tab, choose the CSV file and click **Upload and preview**. Check the changes in the preview, then click **Apply** to save them. Players who haven't registered yet get their skills when they register.
+To import skills, go to **Admin panel → Skill → Import and export**, pick the gamemode's tab, choose the CSV file and click **Upload and preview**. Check the changes in the preview, including skills that would be removed, then click **Apply** to save them. Players who haven't registered yet get their skills when they register.
 
 ## Host system updates
 
@@ -450,7 +450,7 @@ This is probably the easiest way to replicate backups and it's called rsync over
 In order to restore backups, you have to choose the dump you would like to restore. Let's assume the filename of the backup archive is `tf2pickup-2023-05-01.dump.gz`. In that case you need to execute:
 
 ```bash
-docker exec tf2pickup-eu_mongodb_1 '/bin/bash' -c \
+docker exec -i tf2pickup-eu_mongodb_1 '/bin/bash' -c \
     "mongorestore \
     -u tf2pickup \
     -p yoursuperfunnypassword \

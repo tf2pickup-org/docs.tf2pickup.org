@@ -52,7 +52,7 @@ Force ended games do not count in the player statistics.
 
 ## Setting up player skills
 
-This is probably the most important task of every single pickup admin. Pickup games on tf2pickup.org are based on skills - values assigned to players in order to define their skill on certain classes, depending on a gamemode used on a website. These are integer values between [-9007199254740991 and 9007199254740991](https://www.tektutorialshub.com/typescript/typescript-number-min-max-safe-values/). Any range of values can be used in order to define skills for players. These skill values are used by the pickup site in order to balance out teams for the pickup games, so after all people add and ready up in the queue, the pickup server will calculate the most balanced teams based on skill values of players who added up on certain classes.
+This is probably the most important task of every single pickup admin. Auto queues of the skill-balanced gamemodes (6v6, 9v9 and 4v4) are based on skills - values assigned to players in order to define their skill on certain classes, per gamemode. bball, ultiduo and ultitrio teams are random, and captain queues are picked by their captains. These are integer values between [-9007199254740991 and 9007199254740991](https://www.tektutorialshub.com/typescript/typescript-number-min-max-safe-values/). Any range of values can be used in order to define skills for players. These skill values are used by the pickup site in order to balance out teams for the pickup games, so after all people add and ready up in the queue, the pickup server will calculate the most balanced teams based on skill values of players who added up on certain classes.
 
 ### Balancing target
 
@@ -80,13 +80,13 @@ If you add up individual player values per team, you will end up with this:
 
 This is pretty much the expected result.
 
-If you won't assign skill for a player - they will get skill values defined in a default skill table, where it's 0 by default. Default skills are assigned to a player right after their registration on site - regardless if they joined the site themselves or the registration was forced by an admin.
+If you don't assign a skill to a player, the site uses the default skill of that gamemode and class (see [Defining default skill values](#defining-default-skill-values)), which is 1 until you change it. The default isn't saved to the player, so changing it applies to every player without a skill of their own.
 
 ### Assigning skills to a player
 
 When an admin views a player's profile, a skill editing toolbox is displayed directly on the page. It shows input fields for each game class, a win-loss chart, and a save button.
 
-If [player verification](/docs/website-settings#player-verification) is enabled, the toolbox also shows a **Player verified** checkbox. Checking it allows the player to join the queue; unchecking it revokes that permission immediately.
+If [player verification](/docs/website-settings#player-verification) is enabled, the toolbox also shows a **Player verified** checkbox. Checking it allows the player to join queues that require verification; unchecking it revokes that permission, unless the player is verified again automatically (see [Player verification](/docs/website-settings#player-verification)).
 
 ![set-skills-for-a-player](/img/content/common-tasks/set-skills-for-a-player.png)
 
@@ -117,7 +117,7 @@ Default player skill values are configured in **Admin panel → Skill**. Set the
 
 ### Reviewing skill values
 
-You can export player skills as a CSV file from **Admin panel → Skill → Import and export**, one skill-balanced gamemode (6v6, 9v9 or 4v4) at a time. This lets you review and edit skill values in a spreadsheet application.
+You can export player skills as a CSV file from **Admin panel → Skill → Import and export**, one skill-balanced gamemode (6v6, 9v9 or 4v4) at a time. This lets you review and edit skill values in a spreadsheet application, and import them back (see [Importing skills](/docs/final-touches#importing-skills)). A row replaces the player's whole skill in that gamemode, so an empty class cell removes that class's skill: to change only some classes, start from an export and keep the values you don't want to change.
 
 ![skill-table](/img/content/common-tasks/skill-table.png)
 
