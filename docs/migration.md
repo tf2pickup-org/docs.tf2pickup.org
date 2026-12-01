@@ -56,7 +56,7 @@ The instance you keep is the **primary** one. The one you fold into it is the **
 
 - **Queues** are matched by their slug (`auto-9v9`, `auto-6v6`, …). An enabled incoming queue whose counterpart on the primary is disabled brings its settings and map pool over, and the primary's queue gets enabled. If the primary's queue is already enabled, it keeps its own settings and map pool, and the incoming games are simply added to it. An incoming queue the primary doesn't have is added, if it is enabled or has games.
 - **Games** keep the primary's numbering: the incoming games are renumbered to continue after the primary's last game. Old game links can be redirected to the new numbers (see [Keep old game links working](#keep-old-game-links-working)).
-- **Players** are matched by their Steam ID. Their game counts from both instances add up. Skill and ELO are kept per gamemode; where both instances have them for the same gamemode, the primary's values win. Their bans, chat mutes and history from both instances are kept.
+- **Players** are matched by their Steam ID. Their game counts from both instances add up. Skill and ELO are kept per gamemode; where both instances have them for the same gamemode, the primary's values win. Their bans, chat mutes and history from both instances are kept. Player verification and rule acceptance carry over too: a player known only to the incoming instance keeps its flags, and a player on both counts as verified, or as having accepted the rules, if they were on either instance. Such players can join the primary's queues that require verification without being verified there, and they aren't asked to accept the primary's rules.
 - **Game logs, logs.tf links, chat and the activity log** come along too.
 - **Player action logs** come along as well, including the players' IP addresses and browser user agents. After the merge, the primary instance's super-users can see all of them, so the admins of both instances should agree to this before merging.
 - **Admin panel settings**: the incoming instance's default player skill carries over only for the gamemodes of the queues the merge adds or enables, and only where the primary has no default skill of its own for that gamemode. If the incoming instance has a global whitelist that differs from the primary's, the queues the merge adds or enables that have no whitelist of their own get it as their queue whitelist. Everything else is the primary's.
@@ -70,7 +70,7 @@ What does **not** come over:
 
 - **Rehearse first.** Restore both backups into a spare MongoDB and run the whole procedure there, including `--dry-run`, before you touch production.
 - Plan for **downtime** on both instances.
-- **Back up both databases.**
+- **Back up both databases** before you upgrade them. You also back up the primary again after its upgrade, see [step 1](#1-upgrade-both-instances-to-the-same-version).
 
 #### 1. Upgrade both instances to the same version
 
@@ -82,6 +82,8 @@ docker compose up -d tf2pickup
 # wait until the site is up, then:
 docker compose stop tf2pickup
 ```
+
+Then back up the primary's database again (see [Backups](/docs/final-touches#backups)). If the merge fails, this post-upgrade backup is the one you restore before you retry: a backup taken before the upgrade brings the primary back to version 4, and the script refuses to merge it with the version 5 copy of the incoming database.
 
 :::caution
 
@@ -95,31 +97,52 @@ Both instances must also have **no game in progress**. The script checks this an
 
 The script needs to reach both databases. The simplest way is to restore the incoming database into the primary's MongoDB under a different name. The copy includes the incoming instance's player action logs with players' IP addresses and browser user agents (see [What gets merged](#what-gets-merged)), so make sure the admins of both instances agree before you hand it over:
 
+The MongoDB tools read their connection string, password included, from a config file, so it never shows up in the process list. Run the commands below from each instance's Compose project directory (the one with `docker-compose.yml` and `.env`). `umask 077` keeps the config files and the archive readable only by you.
+
+On the incoming instance's host, dump its database with its own `MONGODB_URI` from `.env`; its user can read its database:
+
 ```sh
-# on the incoming instance's host
-docker compose exec -T mongodb mongodump --uri="$INCOMING_MONGODB_URI" --archive --gzip > incoming.dump.gz
+umask 077
+sed -n 's/^MONGODB_URI=/uri: /p' .env > ~/merge-dump.yaml
+docker compose exec -T mongodb sh -c 'umask 077 && cat > /tmp/merge.yaml' < ~/merge-dump.yaml
+docker compose exec -T mongodb mongodump --config=/tmp/merge.yaml --archive --gzip > ~/incoming.dump.gz
+docker compose exec -T mongodb rm /tmp/merge.yaml
+rm ~/merge-dump.yaml
 
-# copy the archive to the primary instance's host
-scp incoming.dump.gz primary.example.com:
-
-# on the primary instance's host
-docker compose exec -T mongodb mongorestore \
-  --uri="mongodb://root:$MONGODB_ROOT_PASSWORD@mongodb/?authSource=admin" --archive --gzip \
-  --nsFrom='tf2pickup.*' --nsTo='tf2pickup-hl.*' < incoming.dump.gz
+# copy the archive to your home directory on the primary instance's host
+scp -p ~/incoming.dump.gz primary.example.com:incoming.dump.gz
 ```
 
-`$INCOMING_MONGODB_URI` is the incoming instance's `MONGODB_URI`; its own user can read its database. Replace `tf2pickup` in `--nsFrom` with the database name from that URI.
+The restore writes a new database, `tf2pickup-hl`, which the primary's app user can't do: it only has access to the primary's own database. Use a user that can write any database, such as the `root` user the Bitnami image creates from `MONGODB_ROOT_PASSWORD`. It authenticates against the `admin` database, hence `authSource=admin`. On the primary instance's host, create `~/merge-restore.yaml` with a text editor (with `umask 077` set, so only you can read it), containing one line; URL-encode the password if it has special characters:
 
-The restore writes a new database, `tf2pickup-hl`, which the primary's app user (it only has access to the primary's own database) can't do. Use a user that can write any database, such as the `root` user the Bitnami image creates from `MONGODB_ROOT_PASSWORD`; it authenticates against the `admin` database, hence `authSource=admin`.
+```yaml
+uri: mongodb://root:<root password>@mongodb/?authSource=admin
+```
+
+Then restore the archive:
+
+```sh
+umask 077
+docker compose exec -T mongodb sh -c 'umask 077 && cat > /tmp/merge.yaml' < ~/merge-restore.yaml
+docker compose exec -T mongodb mongorestore --config=/tmp/merge.yaml --archive --gzip \
+  --nsFrom='tf2pickup.*' --nsTo='tf2pickup-hl.*' < ~/incoming.dump.gz
+docker compose exec -T mongodb rm /tmp/merge.yaml
+rm ~/merge-restore.yaml
+```
+
+Replace `tf2pickup` in `--nsFrom` with the database name from the incoming instance's `MONGODB_URI`.
 
 #### 3. Do a dry run
 
-Run the script from the primary's image, pointing it at both databases and at the incoming instance's domain. `--dry-run` only reports what it would do:
+Run the script from the primary's image, pointing it at both databases and at the incoming instance's domain. Type the two URIs at the prompts, so they stay out of your shell history and the process list, e.g. `mongodb://root:<root password>@mongodb/tf2pickup?authSource=admin` and `mongodb://root:<root password>@mongodb/tf2pickup-hl?authSource=admin`. `-e NAME` without a value passes the variable from your shell. `--dry-run` only reports what it would do:
 
 ```sh
+read -rs -p 'MERGE_PRIMARY_URI: ' MERGE_PRIMARY_URI && echo && export MERGE_PRIMARY_URI
+read -rs -p 'MERGE_INCOMING_URI: ' MERGE_INCOMING_URI && echo && export MERGE_INCOMING_URI
+
 docker compose run --rm \
-  -e MERGE_PRIMARY_URI='mongodb://root:rootpassword@mongodb/tf2pickup?authSource=admin' \
-  -e MERGE_INCOMING_URI='mongodb://root:rootpassword@mongodb/tf2pickup-hl?authSource=admin' \
+  -e MERGE_PRIMARY_URI \
+  -e MERGE_INCOMING_URI \
   -e MERGE_SOURCE_HOST=hl.tf2pickup.eu \
   tf2pickup node dist/src/merge-instances/run.js --dry-run
 ```
@@ -153,7 +176,7 @@ Check that the queues, game numbers and player counts are what you expect.
 
 Run the same command without `--dry-run`. It should end with `[merge] done`. On a real-world pair of instances (~7,800 games, ~2,200 players) it takes well under a minute.
 
-The script refuses to merge a `MERGE_SOURCE_HOST` again once it has merged games from it. An incoming instance without games leaves no such mark, so a second run would copy its chat and history again. Don't rely on the check: if a run fails, or you aren't sure it finished, restore the primary from its backup before you run the script again, even if the script would accept the domain.
+The script refuses to merge a `MERGE_SOURCE_HOST` again once it has merged games from it. An incoming instance without games leaves no such mark, so a second run would copy its chat and history again. Don't rely on the check: if a run fails, or you aren't sure it finished, restore the primary from its post-upgrade backup (see [step 1](#1-upgrade-both-instances-to-the-same-version)) before you run the script again, even if the script would accept the domain.
 
 #### 5. Start the primary
 
@@ -165,7 +188,7 @@ If the two instances ran different queues (e.g. `auto-6v6` and `auto-9v9`), both
 
 - re-grant admin roles to the incoming instance's staff,
 - add the incoming instance's game servers, if you still want to use them,
-- once you're done, drop the `tf2pickup-hl` database from the primary's MongoDB and shut the incoming instance down.
+- once you're done, drop the `tf2pickup-hl` database from the primary's MongoDB, delete `~/incoming.dump.gz` on both hosts, and shut the incoming instance down.
 
 #### Keep old game links working
 
@@ -183,10 +206,6 @@ server {
 
     location ~ ^/games/(\d+)$ {
         return 301 https://tf2pickup.eu/games/$1?i=hl.tf2pickup.eu;
-    }
-
-    location / {
-        return 301 https://tf2pickup.eu$request_uri;
     }
 }
 ```

@@ -37,7 +37,7 @@ Example:
 
 ## Pagination
 
-List endpoints support offset-based pagination via query parameters.
+The players, player games and games list endpoints support offset-based pagination via query parameters. `GET /api/v1/queues` is not paginated.
 
 | Parameter | Type    | Default | Max   | Description             |
 | --------- | ------- | ------- | ----- | ----------------------- |
@@ -506,7 +506,7 @@ curl https://tf2pickup.example.com/api/v1/games/1234/events
 
 ### GET /api/v1/queues
 
-Returns every enabled queue, auto and captain ones alike, in the order the admins set. The first one is the default queue, which the site's front page shows.
+Returns every enabled queue, auto and captain ones alike, in the order the admins set. It is not paginated: it takes no `offset` or `limit` and has no pagination fields. The first one is the default queue, which the site's front page shows.
 
 **Example request:**
 

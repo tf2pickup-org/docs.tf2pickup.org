@@ -61,7 +61,7 @@ Below the map pool, auto queues show the maps players can currently vote for. Cl
 - **Ready state timeout**: how long the queue stays in the ready-up state before going back to waiting, unless all players ready up. Keep it at least as long as the ready-up timeout: if it is shorter, an auto queue stays in the ready-up state until the ready-up timeout anyway, and a captain queue goes back to waiting before the unready players are kicked.
 - **Pick timeout** (captain queues only): how long a captain has for one turn of the draft, and for one turn of the map bans.
 
-The map cooldown (how many games have to be played before a map can be voted for again) is in [View for nerds](#view-for-nerds).
+The map cooldown (how many games have to be played before a map is offered again) is in [View for nerds](#view-for-nerds). Auto queues leave cooling maps out of the vote. Captain queues prefer maps that aren't cooling down, but offer cooling ones when no other map is left.
 
 ## Registration
 
@@ -91,7 +91,7 @@ When a player's verification status changes, a notification is sent to the Disco
 - **Default skill for new players**, per gamemode. See [Defining default skill values](/docs/the-most-common-tasks#defining-default-skill-values).
 - **Skill step**: how much the +/− buttons change a skill on a player's admin toolbox.
 - **Skill suggestions (experimental)**, on by default: the admin toolbox on player profile pages shows arrows next to class skill inputs when a player's in-game performance consistently suggests their skill may be miscalibrated. See [Skill suggestions](/docs/the-most-common-tasks#skill-suggestions-experimental).
-- A link to **skill import and export**. See [Reviewing skill values](/docs/the-most-common-tasks#reviewing-skill-values).
+- A link to **skill import and export**, for 6v6, 9v9 and 4v4. See [Reviewing skill values](/docs/the-most-common-tasks#reviewing-skill-values) and [Importing skills](/docs/final-touches#importing-skills).
 
 ## Penalties
 
@@ -170,7 +170,7 @@ Changing values through this interface is not supported. Change these settings o
 
 ![advanced-server-configuration](/img/content/website-settings/advanced-server-configuration.png)
 
-This page lists every raw application setting, including each queue's settings. Settings that have a page of their own link to it; change them there. A few settings live only here, for example a queue's **map cooldown**: how many games have to be played before a map can be voted for again.
+This page lists every raw application setting, including each queue's settings. Settings that have a page of their own link to it; change them there. A few settings live only here, for example a queue's **map cooldown**: how many games have to be played before a map is offered again (see [Timers](#timers)).
 
 ## Bypass registration restrictions
 

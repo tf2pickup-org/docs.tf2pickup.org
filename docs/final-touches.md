@@ -53,7 +53,7 @@ If you have any static servers, they will show up on the list.
 ### serveme.tf integration settings
 
 :::info
-serveme.tf servers are being used in pickup games **only** if no static game servers are assigned to the site.
+When a game starts, the site picks a free static game server first. serveme.tf servers are reserved only when no static game server is free.
 :::
 
 Provided you have a valid serveme.tf API key set in your `.env` file, the **serveme.tf** section of **Admin panel → Game servers** becomes available:
@@ -140,44 +140,41 @@ For more details about Mumble bot setup, check [this](/docs/site-components-depl
 
 In order to prepare better for the site launch, you can prepare a list of players in CSV (comma separated values) containing players' Steam IDs and skills they are supposed to have. In that case, when they register on the website, they should have skills set already as values defined during the import.
 
-CSV syntax should be as following for each gamemode:
+Skills can be imported for the skill-balanced gamemodes only: 6v6, 9v9 and 4v4. bball, ultiduo and ultitrio teams are random, so players have no skill there.
+
+The file needs a header row: `steamId`, an optional `name` column, and one column per class of the gamemode. Leave a class empty to skip it. The easiest way to get the right columns is to export the current skills first. The header for each gamemode:
 
 - 9v9 (Highlander)
 
 ```csv
-steamid64,scout,soldier,pyro,demoman,heavy,engineer,medic,sniper,spy
+steamId,name,scout,soldier,pyro,demoman,heavy,engineer,medic,sniper,spy
 ```
 
 - 6v6
 
 ```csv
-steamid64,scout,soldier,demoman,medic
+steamId,name,scout,soldier,demoman,medic
 ```
 
-- Ultiduo
+- 4v4
 
 ```csv
-steamid64,soldier,medic
-```
-
-- BBall
-
-```csv
-steamid64,soldier
+steamId,name,scout,soldier,demoman,medic
 ```
 
 An example list for Highlander is:
 
 ```csv
-76561198011558250,1,2,3,4,5,6,7,8,9
-76561198074409147,2,4,5,6,5,6,7,6,11
+steamId,name,scout,soldier,pyro,demoman,heavy,engineer,medic,sniper,spy
+76561198011558250,player1,1,2,3,4,5,6,7,8,9
+76561198074409147,player2,2,4,5,6,5,6,7,6,11
 ```
 
 :::important
 In order to avoid problems, make sure your file is saved as UTF-8 coded text file.
 :::
 
-To import skills, open `Import player skill` settings, put a CSV formatted file into a proper field and click **Upload**.
+To import skills, go to **Admin panel → Skill → Import and export**, pick the gamemode's tab, choose the CSV file and click **Upload and preview**. Check the changes in the preview, then click **Apply** to save them. Players who haven't registered yet get their skills when they register.
 
 ## Host system updates
 

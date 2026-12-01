@@ -494,6 +494,10 @@ DEMOS_TF_APIKEY=XDXDXDXDXDXDXDXDXDXDXD..XD.XDXDXDXDXDXDXDXDXDXDXDXDXDXDXDXDXDXDX
 
 ## `docker-compose.yml` for all in one setup (website + gameservers + mumble)
 
+:::note
+Until 5.0 is released, the `latest` tag is version 4. To install a version 5 beta or release candidate, replace `latest` in the `tf2pickup` image with its exact tag, see [Docker image](/docs/migration#docker-image).
+:::
+
 If you don't want to use Mumble, feel free to remove the 'mumble-server' part of the file.
 
 :::caution
@@ -591,6 +595,10 @@ You can contact them on the <b><a href="https://discord.tf2pickup.eu">tf2pickup.
 ```
 
 ## `docker-compose.yml` for the website only
+
+:::note
+Until 5.0 is released, the `latest` tag is version 4. To install a version 5 beta or release candidate, replace `latest` in the `tf2pickup` image with its exact tag, see [Docker image](/docs/migration#docker-image).
+:::
 
 ```docker
 services:

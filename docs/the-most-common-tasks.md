@@ -8,7 +8,7 @@ Here you can find a list of the tasks admins perform on the site:
 
 If you need to reset an auto queue instantly — for example during a test, or when players are unresponsive — use the **Clear queue** button in the queue header. This button is only visible to admins. Captain queues don't have it.
 
-Clicking it will ask for confirmation before proceeding. Once confirmed, all players are removed from their queue slots. A notification is sent to the admin Discord channel with your name and the number of players removed. The map vote and queue state are preserved.
+Clicking it will ask for confirmation before proceeding. Once confirmed, all players are removed from their queue slots. A notification is sent to the admin Discord channel with your name and the number of players removed. The maps to vote for stay the same, but the removed players' votes are cleared, and a queue in the ready-up state goes back to waiting.
 
 ![clear-queue](/img/content/common-tasks/clear-queue.png)
 
@@ -117,7 +117,7 @@ Default player skill values are configured in **Admin panel → Skill**. Set the
 
 ### Reviewing skill values
 
-You can export player skills as a CSV file from **Admin panel → Skill → Import and export**, one gamemode at a time. This lets you review and edit skill values in a spreadsheet application.
+You can export player skills as a CSV file from **Admin panel → Skill → Import and export**, one skill-balanced gamemode (6v6, 9v9 or 4v4) at a time. This lets you review and edit skill values in a spreadsheet application.
 
 ![skill-table](/img/content/common-tasks/skill-table.png)
 
