@@ -213,7 +213,7 @@ curl https://tf2pickup.example.com/api/v1/players/76561198012345678
 - `etf2lProfileId` — ETF2L profile ID, or `null` if no ETF2L profile is linked.
 - `twitchTvProfileUrl` — Twitch channel URL, or `null` if no Twitch profile is linked.
 - `activeGame` — game number of the player's current active game, or `null` if not in a game.
-- `stats.gamesByClass` — games played per class, grouped by gamemode (`6v6`, `9v9`, `bball`, `ultiduo`). Gamemodes the player hasn't played are left out.
+- `stats.gamesByClass` — games played per class, grouped by gamemode (`6v6`, `9v9`, `4v4`, `bball`, `ultiduo`, `ultitrio`). Gamemodes the player hasn't played are left out.
 
 ---
 
@@ -377,7 +377,7 @@ curl https://tf2pickup.example.com/api/v1/games/1234
 - `endedAt` — `null` for active games.
 - `gameServer` — `null` if no server has been assigned yet.
 - `state` — one of `created`, `configuring`, `launching`, `started`, `ended`, `interrupted`.
-- `gamemode` — the game's gamemode: `6v6`, `9v9`, `bball` or `ultiduo`.
+- `gamemode` — the game's gamemode: `6v6`, `9v9`, `4v4`, `bball`, `ultiduo` or `ultitrio`.
 
 ---
 
@@ -585,7 +585,7 @@ curl https://tf2pickup.example.com/api/v1/queues/auto-6v6
 
 - `slug` — the queue's identifier in URLs. It is set when the queue is created and never changes.
 - `name` — display name chosen by the admins.
-- `gamemode` — `6v6`, `9v9`, `bball` or `ultiduo`.
+- `gamemode` — `6v6`, `9v9`, `4v4`, `bball`, `ultiduo` or `ultitrio`.
 - `launchMode` — how the queue launches a game. `auto` (teams balanced by skill) is the only mode today.
 - `state` — `"waiting"`, `"ready"`, or `"launching"`.
 - `slots[].player` — `null` if the slot is empty.

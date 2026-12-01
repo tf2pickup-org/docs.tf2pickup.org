@@ -26,11 +26,14 @@ Every settings page has a save bar at the bottom. Edit as many settings as you w
 
 ## Managing queues
 
-Since version 5, one instance can run several queues. A queue is a gamemode (6v6, 9v9, bball or ultiduo) plus its own settings, so two queues can share a gamemode, for example a 6v6 queue open to everyone and a restricted 6v6 queue. Each queue has its own page at `/q/<slug>`, and the front page shows the default queue.
+Since version 5, one instance can run several queues. A queue is a gamemode (6v6, 9v9, 4v4, bball, ultiduo or ultitrio) plus its own settings, so two queues can share a gamemode, for example a 6v6 queue open to everyone and a restricted 6v6 queue. Each queue has its own page at `/q/<slug>`, and the front page shows the default queue.
 
 Go to **Admin panel → Queues** to:
 
-- **add a queue.** Start from a template (for example `6v6` or `9v9 (restricted)`) or from a blank queue, then pick a slug and a name. The slug is the queue's address (`/q/<slug>`) and can't be changed later. The gamemode can't be changed later either.
+- **add a queue.** Start from a template (for example `6v6` or `🔒 9v9`) or from a blank queue, then pick a slug and a name. The slug is the queue's address (`/q/<slug>`) and can't be changed later. The gamemode can't be changed later either.
+  Pick the queue's **launch mode** too, which can't be changed later:
+  - **auto**: when the queue fills up, the site builds balanced teams from the players' skills.
+  - **captain** (6v6 and 9v9 only): players sign up for roles and can volunteer as captain. Two random volunteers become captains, pick their teams in turns and then ban maps. Templates marked with 👑 are captain queues.
 - **enable or disable a queue.** At least one queue must stay enabled. Only disabled queues can be deleted.
 - **reorder queues.** The first enabled queue is the default one, shown on the front page and served by `GET /api/v1/queue`.
 - **set the pre-ready-up duration**, which applies to every queue: how long a player's pre-ready lasts.
@@ -41,7 +44,7 @@ Click a queue's name to open its settings. They are split into three tabs.
 
 - **Name**: shown in the queue switcher and on Discord.
 - **Require player verification**: admins must verify each player before they can join this queue. See [Player verification](#player-verification).
-- **Player skill threshold**: players can join this queue only on classes where their skill meets the threshold. Only for skill-balanced gamemodes (6v6 and 9v9).
+- **Player skill threshold**: players can join this queue only on classes where their skill meets the threshold. Only for auto queues of skill-balanced gamemodes (6v6, 9v9 and 4v4).
 - **Whitelist ID**: the TF2 server whitelist for this queue's games. Leave it empty to use the global one (see [Server whitelist](#server-whitelist)).
 
 ### Maps

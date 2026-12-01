@@ -19,7 +19,28 @@ On the first start, version 5 migrates your database:
 - `QUEUE_CONFIG` becomes your instance's only enabled queue, e.g. `auto-6v6`. It takes over your map pool and the queue settings from the admin panel.
 - All your past games, player skills and stats are tagged with that gamemode.
 
-The other queues are created too, but disabled. Double-check `QUEUE_CONFIG` before you upgrade: it defaults to `6v6`, so a 9v9 instance that never set it would be tagged as 6v6. After the first start it isn't used anymore.
+The other queues are created too, but disabled. `QUEUE_CONFIG` is read only by these upgrade migrations. It defaults to `6v6`, so **a 9v9 or ultiduo instance must set it in `.env` before the first start of version 5**; otherwise its games, skills and stats are tagged as 6v6 and its map pool goes to the 6v6 queue. After the first start it isn't used anymore and queues are managed in the admin panel.
+
+### Whitelists
+
+The global whitelist (**Admin panel → Server configuration**) stays. On top of it, every queue can have a whitelist of its own; see [Managing queues](/docs/website-settings#managing-queues).
+
+If you ran a 5.0 pre-release that had per-gamemode whitelists, each of them moves to the queues of its gamemode that have no whitelist of their own. Per-gamemode whitelists are gone after that.
+
+### Admin panel
+
+The admin panel was reorganized. Old addresses redirect to the new ones, but update your bookmarks:
+
+| Old address | New address |
+|-------------|-------------|
+| `/admin` | `/admin/queues` |
+| `/admin/map-pool`, `/admin/scramble-maps` | the default queue's **Maps** tab, `/admin/queues/<slug>/maps` |
+| `/admin/player-restrictions`, `/admin/bypass-registration-restrictions` | `/admin/registration` |
+| `/admin/miscellaneous` | `/admin/discord` (the Discord invite link lives there now) |
+
+The separate tf2-quick-server page (`/admin/game-servers/tf2-quick-server`) was removed. Its settings are in the **TF2 QuickServer** section of **Admin panel → Game servers**, see [tf2-quick-server integration](/docs/final-touches#tf2-quick-server-integration).
+
+Join and rejoin gameserver timeouts moved from the Games page to **Admin panel → Match rules**.
 
 ### Merging two instances
 
