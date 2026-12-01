@@ -6,7 +6,7 @@ Here you can find a list of the tasks admins perform on the site:
 
 ## Clearing the queue
 
-If you need to reset a queue instantly — for example during a test, or when players are unresponsive — use the **Clear queue** button in the queue header. This button is only visible to admins.
+If you need to reset an auto queue instantly — for example during a test, or when players are unresponsive — use the **Clear queue** button in the queue header. This button is only visible to admins. Captain queues don't have it.
 
 Clicking it will ask for confirmation before proceeding. Once confirmed, all players are removed from their queue slots. A notification is sent to the admin Discord channel with your name and the number of players removed. The map vote and queue state are preserved.
 
@@ -14,7 +14,7 @@ Clicking it will ask for confirmation before proceeding. Once confirmed, all pla
 
 ## Scramble maps
 
-You may want to scramble the maps if one of the maps is played too often. Go to **Admin panel → Queues**, open the queue, pick the **Maps** tab and click **Scramble**:
+You may want to scramble the maps of an auto queue if one of the maps is played too often. Go to **Admin panel → Queues**, open the queue, pick the **Maps** tab and click **Scramble**. Captain queues have no map vote, so they have no **Scramble** button:
 
 ![scramble-maps](/img/content/common-tasks/scramble-maps.png)
 
@@ -111,7 +111,7 @@ When you hover over a player's name in a queue slot, a tooltip shows their skill
 
 ### Defining default skill values
 
-Default player skill values are configured in **Admin panel → Skill**. Set the values for each class of each gamemode, and save. Only gamemodes that one of your queues uses and that balance teams by skill (6v6 and 9v9) are listed; bball and ultiduo teams are random, so they have no skill.
+Default player skill values are configured in **Admin panel → Skill**. Set the values for each class of each gamemode, and save. Only gamemodes that one of your enabled queues uses and that balance teams by skill (6v6, 9v9 and 4v4) are listed; bball, ultiduo and ultitrio teams are random, so they have no skill.
 
 ![skill](/img/content/website-settings/skill.png)
 

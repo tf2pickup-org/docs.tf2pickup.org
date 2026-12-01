@@ -32,7 +32,7 @@ Go to **Admin panel → Queues** to:
 
 - **add a queue.** Start from a template (for example `6v6` or `🔒 9v9`) or from a blank queue, then pick a slug and a name. The slug is the queue's address (`/q/<slug>`) and can't be changed later. The gamemode can't be changed later either.
   Pick the queue's **launch mode** too, which can't be changed later:
-  - **auto**: when the queue fills up, the site builds balanced teams from the players' skills.
+  - **auto**: when the queue fills up, the site builds the teams: balanced from the players' skills in 6v6, 9v9 and 4v4, random in bball, ultiduo and ultitrio.
   - **captain** (6v6 and 9v9 only): players sign up for roles and can volunteer as captain. Two random volunteers become captains, pick their teams in turns and then ban maps. Templates marked with 👑 are captain queues.
 - **enable or disable a queue.** At least one queue must stay enabled. Only disabled queues can be deleted.
 - **reorder queues.** The first enabled queue is the default one, shown on the front page and served by `GET /api/v1/queue`.
@@ -58,8 +58,8 @@ Below the map pool, auto queues show the maps players can currently vote for. Cl
 ### Timers
 
 - **Ready-up timeout**: how long players have to ready up before they are kicked out of the queue.
-- **Ready state timeout**: how long the queue stays in the ready-up state before going back to waiting, unless all players ready up.
-- **Pick timeout** (captain queues only): how long a captain has for one turn of the draft.
+- **Ready state timeout**: how long the queue stays in the ready-up state before going back to waiting, unless all players ready up. Keep it at least as long as the ready-up timeout: if it is shorter, an auto queue stays in the ready-up state until the ready-up timeout anyway, and a captain queue goes back to waiting before the unready players are kicked.
+- **Pick timeout** (captain queues only): how long a captain has for one turn of the draft, and for one turn of the map bans.
 
 The map cooldown (how many games have to be played before a map can be voted for again) is in [View for nerds](#view-for-nerds).
 
@@ -67,7 +67,7 @@ The map cooldown (how many games have to be played before a map can be voted for
 
 **Admin panel → Registration** decides who can register on the website. Since not all regions of the world participate in ETF2L or have a profile there, both requirements are optional:
 
-- **Require ETF2L account**: players without an [ETF2L](https://etf2l.org) profile can't register. With it, the website also assigns the ETF2L profile and nickname to the player (without it, the player's current Steam nickname is used), and blocks players blacklisted or banned on ETF2L.
+- **Require ETF2L account**: players without an [ETF2L](https://etf2l.org) profile can't register. With it, a new player gets their ETF2L nickname (without it, the player's current Steam nickname is used). It doesn't check ETF2L bans: a player with an active ETF2L ban can still register.
 - **Minimum TF2 in-game hours**: use 0 to turn the check off.
 
 The in-game time is based on the Team Fortress 2 Stats [(example)](https://steamcommunity.com/id/cosiepatrzysz/stats/TF2), not the general in-game time on the Steam profile [(example)](https://steamcommunity.com/id/cosiepatrzysz). The example of hours being checked can be also seen below:
@@ -115,7 +115,7 @@ You can change the ban lengths and add or remove levels. A player past the last 
 
 ### Join-queue cooldown
 
-How long a player has to wait after a game ends before they can join the queue again, set per class. Useful for giving others a turn on popular classes. Use 0 for no wait.
+How long a player has to wait after a game ends before they can join a queue again, set per class. The wait is the one set for the class the player played in that game, and until it passes the player can't join any queue, on any class. Substitutes who joined the game mid-match don't wait. Useful for giving others a turn on popular classes. Use 0 for no wait.
 
 ## Match rules
 

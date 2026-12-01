@@ -64,7 +64,7 @@ Here you can configure:
 
 - **Preferred region** — pick the region closest to your players. If a server from the preferred region is not available, another one will be used instead.
 - **Preferred server** — the name of a server to always pick when it is available.
-- **Banned game server name patterns** — exclude servers whose names contain any of the listed patterns from being reserved.
+- **Banned game server name patterns** — exclude servers whose names contain any of the listed patterns from being reserved automatically. The patterns don't apply to the preferred server, which is picked even if its name matches one, nor to a server an admin picks by name when reassigning a game server.
 
 ### tf2-quick-server integration
 
@@ -131,7 +131,7 @@ Go to **Admin panel → Voice server**. There are three options to set it up:
   - Server URL - address and port players connect to
   - Server password (optional) - password needed to log onto the Mumble server
   - Channel name - game channels are created inside this channel
-  - Verify players automatically - only a game's players can join its channels; they are recognized by their Mumble certificate. When off, who can join is up to the Mumble server's own permissions. See [Mumble player verification](/docs/mumble-verification)
+  - Verify players automatically - while a game is running, only its players can join its channels; they are recognized by their Mumble certificate. Site admins whose certificate is registered on the Mumble server can join them too, and once the game ends its channels are open to everyone. When off, who can join is up to the Mumble server's own permissions. See [Mumble player verification](/docs/mumble-verification)
   - Under **Advanced**: Internal server URL (optional, the address the bot uses when it differs from the public one) and Bot username
 
 For more details about Mumble bot setup, check [this](/docs/site-components-deployment#mumble-server-setup).

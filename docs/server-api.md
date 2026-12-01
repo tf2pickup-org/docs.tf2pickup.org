@@ -162,6 +162,8 @@ curl "https://tf2pickup.example.com/api/v1/players?offset=0&limit=20"
 }
 ```
 
+Each player has the same fields as in `GET /api/v1/players/:steamId`; see its field notes, including the one on `stats.gamesByClass`.
+
 ---
 
 ### GET /api/v1/players/:steamId
@@ -213,7 +215,7 @@ curl https://tf2pickup.example.com/api/v1/players/76561198012345678
 - `etf2lProfileId` — ETF2L profile ID, or `null` if no ETF2L profile is linked.
 - `twitchTvProfileUrl` — Twitch channel URL, or `null` if no Twitch profile is linked.
 - `activeGame` — game number of the player's current active game, or `null` if not in a game.
-- `stats.gamesByClass` — games played per class, grouped by gamemode (`6v6`, `9v9`, `4v4`, `bball`, `ultiduo`, `ultitrio`). Gamemodes the player hasn't played are left out.
+- `stats.gamesByClass` — games played per class, grouped by gamemode (`6v6`, `9v9`, `4v4`, `bball`, `ultiduo`, `ultitrio`). Gamemodes the player hasn't played are usually left out, but a player migrated from version 4 can have an empty object (`{}`) for the instance's old gamemode, so don't take a gamemode key as proof the player played it.
 
 ---
 
@@ -504,7 +506,7 @@ curl https://tf2pickup.example.com/api/v1/games/1234/events
 
 ### GET /api/v1/queues
 
-Returns every enabled queue, in the order the admins set. The first one is the default queue, which the site's front page shows.
+Returns every enabled queue, auto and captain ones alike, in the order the admins set. The first one is the default queue, which the site's front page shows.
 
 **Example request:**
 
@@ -529,7 +531,7 @@ curl https://tf2pickup.example.com/api/v1/queues
 
 ### GET /api/v1/queues/:slug
 
-Returns one queue's live state, including slot occupancy and map vote results. Returns `404` if no queue has this slug, or if the queue is disabled.
+Returns one queue's live state. For auto queues it includes slot occupancy and map vote results; for captain queues, only the state. Returns `404` if no queue has this slug, or if the queue is disabled.
 
 **Example request:**
 
@@ -586,10 +588,11 @@ curl https://tf2pickup.example.com/api/v1/queues/auto-6v6
 - `slug` — the queue's identifier in URLs. It is set when the queue is created and never changes.
 - `name` — display name chosen by the admins.
 - `gamemode` — `6v6`, `9v9`, `4v4`, `bball`, `ultiduo` or `ultitrio`.
-- `launchMode` — how the queue launches a game. `auto` (teams balanced by skill) is the only mode today.
-- `state` — `"waiting"`, `"ready"`, or `"launching"`.
+- `launchMode` — how the queue launches a game: `"auto"` (the site builds the teams: balanced by skill in 6v6, 9v9 and 4v4, random in bball, ultiduo and ultitrio) or `"captain"` (two captains pick the teams).
+- `state` — `"waiting"`, `"ready"`, or `"launching"`. Captain queues can also be `"drafting"` (captains are picking teams) or `"banningMaps"` (captains are banning maps).
+- `slots` — always `[]` for captain queues.
 - `slots[].player` — `null` if the slot is empty.
-- `mapVoteResults` — map names to vote counts. Empty object `{}` if no map vote is in progress.
+- `mapVoteResults` — map names to vote counts. Empty object `{}` if no map vote is in progress, and always `{}` for captain queues.
 - `config.classes[].canMakeFriendsWith` — optional field; present only for classes that support the friend system.
 - `_links.page` — the queue's page on the website.
 
@@ -597,7 +600,7 @@ curl https://tf2pickup.example.com/api/v1/queues/auto-6v6
 
 ### GET /api/v1/queue
 
-Returns the default queue (the first enabled one), in the same shape as `GET /api/v1/queues/:slug`, except that `_links.self` is `/api/v1/queue`. It is kept for clients written before multiple queues; new clients should use `GET /api/v1/queues`.
+Returns the default queue (the first enabled one, which can be a captain queue), in the same shape as `GET /api/v1/queues/:slug`, except that `_links.self` is `/api/v1/queue`. It is kept for clients written before multiple queues; new clients should use `GET /api/v1/queues`.
 
 ---
 

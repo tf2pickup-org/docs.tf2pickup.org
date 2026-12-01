@@ -76,7 +76,7 @@ Then, these are the templates for the aforementioned files:
 WEBSITE_URL=https://tf2pickup.eu
 
 # MongoDB connect string
-MONGODB_URI=mongodb://tf2pickup:yoursuperfunnypassword@mongo/tf2pickup
+MONGODB_URI=mongodb://tf2pickup:yoursuperfunnypassword@mongodb/tf2pickup
 
 # Steam API key
 # Get your key at https://steamcommunity.com/dev/apikey

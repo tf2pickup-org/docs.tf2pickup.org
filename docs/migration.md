@@ -12,6 +12,10 @@ Before doing any migration **back up your database** in case the whole process g
 
 Version 5 lets one instance run several queues, e.g. 6v6 and 9v9 side by side. Each queue lives at `/q/<name>` and admins manage them in the **Admin panel → Queues** section.
 
+### Docker image
+
+Until 5.0 is released, the `latest` image tag still points at version 4: version 5 betas and release candidates are published only under their exact version. To upgrade to one, set the `image` of the `tf2pickup` service in your `docker-compose.yml` to that tag, for example `ghcr.io/tf2pickup-org/tf2pickup:5.0.0-beta.1` (see the [releases](https://github.com/tf2pickup-org/tf2pickup/releases)), then pull and start it.
+
 ### Queues
 
 On the first start, version 5 migrates your database:
@@ -50,11 +54,12 @@ The instance you keep is the **primary** one. The one you fold into it is the **
 
 #### What gets merged
 
-- **Queues** are matched by name (`auto-9v9`, `auto-6v6`, …). The incoming instance's queue, with its settings and map pool, is enabled on the primary.
-- **Games** keep the primary's numbering: the incoming games are renumbered to continue after the primary's last game. Old game links keep working (see [Keep old game links working](#keep-old-game-links-working)).
-- **Players** are matched by their Steam ID. Their skill, ELO and game counts from both instances are kept per gamemode, and so are their bans, chat mutes and history.
-- **Game logs, logs.tf links, player actions, chat and the activity log** come along too.
-- **Admin panel settings**: only the incoming instance's default player skill carries over, as its gamemode's setting. If the incoming instance's global whitelist differs from the primary's, its queues without a whitelist of their own get it as their queue whitelist. Everything else is the primary's.
+- **Queues** are matched by their slug (`auto-9v9`, `auto-6v6`, …). An enabled incoming queue whose counterpart on the primary is disabled brings its settings and map pool over, and the primary's queue gets enabled. If the primary's queue is already enabled, it keeps its own settings and map pool, and the incoming games are simply added to it. An incoming queue the primary doesn't have is added, if it is enabled or has games.
+- **Games** keep the primary's numbering: the incoming games are renumbered to continue after the primary's last game. Old game links can be redirected to the new numbers (see [Keep old game links working](#keep-old-game-links-working)).
+- **Players** are matched by their Steam ID. Their game counts from both instances add up. Skill and ELO are kept per gamemode; where both instances have them for the same gamemode, the primary's values win. Their bans, chat mutes and history from both instances are kept.
+- **Game logs, logs.tf links, chat and the activity log** come along too.
+- **Player action logs** come along as well, including the players' IP addresses and browser user agents. After the merge, the primary instance's super-users can see all of them, so the admins of both instances should agree to this before merging.
+- **Admin panel settings**: the incoming instance's default player skill carries over only for the gamemodes of the queues the merge adds or enables, and only where the primary has no default skill of its own for that gamemode. If the incoming instance has a global whitelist that differs from the primary's, the queues the merge adds or enables that have no whitelist of their own get it as their queue whitelist. Everything else is the primary's.
 
 What does **not** come over:
 
@@ -69,7 +74,7 @@ What does **not** come over:
 
 #### 1. Upgrade both instances to the same version
 
-The script refuses to run unless both databases are on the same version. Upgrade both instances to the same 5.x release, start each one once so it migrates its database, and then stop them:
+The script refuses to run unless both databases are on the same version, and that version must include database migration `033-move-gamemode-whitelists-to-queues` (early 5.0 alphas are refused even when both instances run the same one). Set both instances' `image` to the same version 5 tag (see [Docker image](#docker-image); `latest` still means version 4 before 5.0 is out), start each one once so it migrates its database, and then stop them:
 
 ```sh
 docker compose pull tf2pickup
@@ -88,18 +93,24 @@ Both instances must also have **no game in progress**. The script checks this an
 
 #### 2. Copy the incoming database next to the primary
 
-The script needs to reach both databases. The simplest way is to restore the incoming database into the primary's MongoDB under a different name:
+The script needs to reach both databases. The simplest way is to restore the incoming database into the primary's MongoDB under a different name. The copy includes the incoming instance's player action logs with players' IP addresses and browser user agents (see [What gets merged](#what-gets-merged)), so make sure the admins of both instances agree before you hand it over:
 
 ```sh
 # on the incoming instance's host
-docker compose exec -T mongo mongodump --uri="$INCOMING_MONGODB_URI" --archive --gzip > incoming.dump.gz
+docker compose exec -T mongodb mongodump --uri="$INCOMING_MONGODB_URI" --archive --gzip > incoming.dump.gz
+
+# copy the archive to the primary instance's host
+scp incoming.dump.gz primary.example.com:
 
 # on the primary instance's host
-docker compose exec -T mongo mongorestore --uri="$PRIMARY_MONGODB_SERVER_URI" --archive --gzip \
+docker compose exec -T mongodb mongorestore \
+  --uri="mongodb://root:$MONGODB_ROOT_PASSWORD@mongodb/?authSource=admin" --archive --gzip \
   --nsFrom='tf2pickup.*' --nsTo='tf2pickup-hl.*' < incoming.dump.gz
 ```
 
-Replace `tf2pickup` with the database name from the incoming instance's `MONGODB_URI`. `$PRIMARY_MONGODB_SERVER_URI` is the primary's `MONGODB_URI` without the database name.
+`$INCOMING_MONGODB_URI` is the incoming instance's `MONGODB_URI`; its own user can read its database. Replace `tf2pickup` in `--nsFrom` with the database name from that URI.
+
+The restore writes a new database, `tf2pickup-hl`, which the primary's app user (it only has access to the primary's own database) can't do. Use a user that can write any database, such as the `root` user the Bitnami image creates from `MONGODB_ROOT_PASSWORD`; it authenticates against the `admin` database, hence `authSource=admin`.
 
 #### 3. Do a dry run
 
@@ -107,19 +118,19 @@ Run the script from the primary's image, pointing it at both databases and at th
 
 ```sh
 docker compose run --rm \
-  -e MERGE_PRIMARY_URI='mongodb://tf2pickup:password@mongo/tf2pickup' \
-  -e MERGE_INCOMING_URI='mongodb://tf2pickup:password@mongo/tf2pickup-hl?authSource=tf2pickup' \
+  -e MERGE_PRIMARY_URI='mongodb://root:rootpassword@mongodb/tf2pickup?authSource=admin' \
+  -e MERGE_INCOMING_URI='mongodb://root:rootpassword@mongodb/tf2pickup-hl?authSource=admin' \
   -e MERGE_SOURCE_HOST=hl.tf2pickup.eu \
   tf2pickup node dist/src/merge-instances/run.js --dry-run
 ```
 
 | Variable | Description |
 |----------|-------------|
-| `MERGE_PRIMARY_URI` | MongoDB URI of the primary instance's database (usually its `MONGODB_URI`). |
-| `MERGE_INCOMING_URI` | MongoDB URI of the incoming instance's database. |
+| `MERGE_PRIMARY_URI` | MongoDB URI of the primary instance's database. Its user must be able to read and write that database. |
+| `MERGE_INCOMING_URI` | MongoDB URI of the copy of the incoming instance's database. Its user must be able to read it. |
 | `MERGE_SOURCE_HOST` | The incoming instance's domain, without `https://`. Old game links are redirected by it. |
 
-The MongoDB user in these URIs needs access to both databases.
+Each URI names its own authentication database with `authSource`. The primary's app user from its `MONGODB_URI` has no access to `tf2pickup-hl`, so the example uses the `root` user for both.
 
 The output looks like this:
 
@@ -142,7 +153,7 @@ Check that the queues, game numbers and player counts are what you expect.
 
 Run the same command without `--dry-run`. It should end with `[merge] done`. On a real-world pair of instances (~7,800 games, ~2,200 players) it takes well under a minute.
 
-The script can only merge a given domain once. Running it again with the same `MERGE_SOURCE_HOST` is refused, so if something goes wrong, restore the primary from its backup and start over.
+The script refuses to merge a `MERGE_SOURCE_HOST` again once it has merged games from it. An incoming instance without games leaves no such mark, so a second run would copy its chat and history again. Don't rely on the check: if a run fails, or you aren't sure it finished, restore the primary from its backup before you run the script again, even if the script would accept the domain.
 
 #### 5. Start the primary
 
@@ -150,7 +161,7 @@ The script can only merge a given domain once. Running it again with the same `M
 docker compose up -d tf2pickup
 ```
 
-Both queues should now appear at the top of the queue page. Then:
+If the two instances ran different queues (e.g. `auto-6v6` and `auto-9v9`), both should now appear at the top of the queue page. Then:
 
 - re-grant admin roles to the incoming instance's staff,
 - add the incoming instance's game servers, if you still want to use them,
@@ -158,10 +169,29 @@ Both queues should now appear at the top of the queue page. Then:
 
 #### Keep old game links working
 
-Links to the incoming instance's games, like `https://hl.tf2pickup.eu/games/42`, keep working in two ways:
+The primary redirects `https://tf2pickup.eu/games/42?i=hl.tf2pickup.eu` to the new number of the incoming instance's game 42. Use it to rewrite old links, e.g. from your Discord.
 
-- **Keep the old domain.** Point it at the primary: add it to the primary's `server_name` in your [reverse proxy](#reverse-proxy) and keep its certificate. `https://hl.tf2pickup.eu/games/42` then redirects to the game's new number.
-- **Retire the old domain.** `https://tf2pickup.eu/games/42?i=hl.tf2pickup.eu` redirects to the game's new number. Use it to rewrite old links, e.g. from your Discord.
+To keep links like `https://hl.tf2pickup.eu/games/42` working, keep the old domain and its certificate, and redirect it to the primary's domain with the `i` parameter in your [reverse proxy](#reverse-proxy):
+
+```nginx
+server {
+    listen 443 ssl;
+    server_name hl.tf2pickup.eu;
+
+    ssl_certificate /etc/letsencrypt/live/hl.tf2pickup.eu/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/hl.tf2pickup.eu/privkey.pem;
+
+    location ~ ^/games/(\d+)$ {
+        return 301 https://tf2pickup.eu/games/$1?i=hl.tf2pickup.eu;
+    }
+
+    location / {
+        return 301 https://tf2pickup.eu$request_uri;
+    }
+}
+```
+
+Don't add the old domain to the primary's `server_name` instead: the primary would redirect `https://hl.tf2pickup.eu/games/42` to the new number on the same old domain, where it would be taken for another old number and redirected again, to the wrong game.
 
 ## Version 4
 
@@ -285,7 +315,7 @@ sm_tf2pickuporg_api_address "https://tf2pickup.eu"
 
 ### Discord invite link
 
-The Discord invite link is no longer part of the website branding. After upgrading, go to the **Admin panel → Discord** section and fill in your Discord invite link there.
+The Discord invite link is no longer part of the website branding. After upgrading, go to the **Admin panel → Miscellaneous** section and fill in your Discord invite link there.
 
 ---
 
