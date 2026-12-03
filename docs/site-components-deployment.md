@@ -76,7 +76,14 @@ Then, these are the templates for the aforementioned files:
 WEBSITE_URL=https://tf2pickup.eu
 
 # MongoDB connect string
-MONGODB_URI=mongodb://tf2pickup:yoursuperfunnypassword@mongo/tf2pickup
+MONGODB_URI=mongodb://tf2pickup:yoursuperfunnypassword@mongodb/tf2pickup
+
+# Read by the MongoDB container on its first start with an empty volume: it creates the root user
+# and the application user from MONGODB_URI. Keep these in sync with MONGODB_URI.
+MONGODB_ROOT_PASSWORD=yoursuperfunnyrootpassword
+MONGODB_USERNAME=tf2pickup
+MONGODB_PASSWORD=yoursuperfunnypassword
+MONGODB_DATABASE=tf2pickup
 
 # Steam API key
 # Get your key at https://steamcommunity.com/dev/apikey
@@ -105,7 +112,9 @@ LOG_RELAY_PORT=9871
 # The name of the website
 WEBSITE_NAME=tf2pickup.eu
 
-# Which gamemode to run; possible values: 6v6, 9v9, ultiduo
+# The gamemode of an instance upgraded from version 4; possible values: 6v6, 9v9, ultiduo
+# Read only on the first start of version 5, which turns it into the instance's queue.
+# Queues are managed in the admin panel after that.
 QUEUE_CONFIG=6v6
 
 # Timezone of the server
@@ -492,11 +501,15 @@ DEMOS_TF_APIKEY=XDXDXDXDXDXDXDXDXDXDXD..XD.XDXDXDXDXDXDXDXDXDXDXDXDXDXDXDXDXDXDX
 
 ## `docker-compose.yml` for all in one setup (website + gameservers + mumble)
 
+:::note
+Until 5.0 is released, the `latest` tag is version 4. To install a version 5 beta or release candidate, replace `latest` in the `tf2pickup` image with its exact tag, see [Docker image](/docs/migration#docker-image).
+:::
+
 If you don't want to use Mumble, feel free to remove the 'mumble-server' part of the file.
 
 :::caution
-Examples below use **[bitnami/mongodb](https://hub.docker.com/r/bitnami/mongodb)** image, which is a hardened non-root image.
-Using it is optional - you are also fine with the official image for this container, however environment variables are named differently.
+Examples below use the **[bitnamilegacy/mongodb](https://hub.docker.com/r/bitnamilegacy/mongodb)** image, which is a hardened non-root image. Bitnami no longer publishes `bitnami/mongodb:4.4` on Docker Hub, and the `bitnamilegacy` copy gets no updates.
+It creates the users from the `MONGODB_*` variables in `.env` on its first start. Using it is optional - you are also fine with the official image for this container, however environment variables are named differently.
 :::
 
 ```docker
@@ -528,7 +541,7 @@ services:
       - ./.env
 
   mongodb:
-    image: bitnami/mongodb:4.4
+    image: bitnamilegacy/mongodb:4.4
     # you can set the tag to the 'latest', '5.0' or '6.0', however it requires your host CPU to have AVX instructions available
     # which is not a case for all hostings, for example Hetzner's VPS support it but Netcup.de's VPS not
     restart: always
@@ -590,6 +603,10 @@ You can contact them on the <b><a href="https://discord.tf2pickup.eu">tf2pickup.
 
 ## `docker-compose.yml` for the website only
 
+:::note
+Until 5.0 is released, the `latest` tag is version 4. To install a version 5 beta or release candidate, replace `latest` in the `tf2pickup` image with its exact tag, see [Docker image](/docs/migration#docker-image).
+:::
+
 ```docker
 services:
   tf2pickup:
@@ -604,7 +621,7 @@ services:
     - ./.env
 
   mongodb:
-    image: bitnami/mongodb:4.4
+    image: bitnamilegacy/mongodb:4.4
     # you can set the tag to the 'latest', '5.0' or '6.0', however it requires your host CPU to have AVX instructions available
     # which is not a case for all hostings, for example Hetzner's VPS support it but Netcup.de's VPS not
     restart: always
@@ -688,7 +705,7 @@ When you have all the configuration files mentioned above ready to go, change `d
 ```docker
   mongodb:
     command: sleep infinity
-    image: bitnami/mongodb:4.4
+    image: bitnamilegacy/mongodb:4.4
     restart: always
     volumes:
     - database-data:/bitnami/mongodb

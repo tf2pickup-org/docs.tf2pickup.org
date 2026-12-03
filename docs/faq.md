@@ -2,22 +2,19 @@
 title: FAQ
 ---
 
-#### Why no ELO?
+#### Is there an ELO system?
 
-Currently, we are focused on small communities that are rather easy to manage from the game-balancing standpoint.
-ELO is something that some players may abuse, by throwing games, to be put in teams with better players.
-We believe that trusted group of admins is better at balancing the matches than any automation.
+tf2pickup.org tracks a per-class ELO rating for every player, with a separate rating for captain-queue games, but it does not pick teams. Auto queues of 6v6, 9v9 and 4v4 are still balanced by skill numbers that admins set by hand (bball, ultiduo and ultitrio teams are random), because we believe a trusted group of admins is better at balancing matches than any automation, and ELO alone can be abused by throwing games.
 
-Keep in mind that in the future the support for ELO might be implemented as an option. However, there is no ETA for that yet.
+Admins can see a player's auto-queue ELO history in **Edit player → ELO** (captain-queue games are not on that chart) and use it as a hint when adjusting skills. The rating starts at 1500, and with well-balanced games players should stay around it.
 
 ---
 
-#### Why no captain-based system?
+#### Is there a captain-based system?
 
-One of our goals is to make it as easy to get into competitive Team Fortress 2 for new players, as possible.
-Captain-based systems, although very popular, have the tendency to exclude new players and make them lose dedication
-towards the game. We believe that the best way to play proper 6v6 pick-up game is to wait for twelve
-players and put them in two teams that face each other.
+Since version 5, yes, as an option. Next to auto queues, where the site builds the teams (balanced from the admin-set skills in 6v6, 9v9 and 4v4, random in bball, ultiduo and ultitrio), an instance can run captain queues for 6v6 and 9v9: players sign up for roles, two volunteers become captains and pick their teams in turns, then ban maps. See [Managing queues](/docs/website-settings#managing-queues).
+
+Auto queues stay the default. Captain picks tend to leave new players for last, and one of our goals is to make getting into competitive Team Fortress 2 as easy as possible for them.
 
 ---
 
