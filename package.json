@@ -49,7 +49,7 @@
     "qs": "6.17.1",
     "uuid": "14.0.3",
     "postcss": "8.5.34",
-    "serialize-javascript": "7.1.4"
+    "serialize-javascript": "7.1.5"
   },
   "allowScripts": {
     "core-js@3.33.2": true
