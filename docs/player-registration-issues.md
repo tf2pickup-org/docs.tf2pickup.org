@@ -2,11 +2,7 @@
 title: Player registration issues
 ---
 
-Below you can find more details for problems that may occur upon player registration. In all cases, site admins can skip verifications by [disabling player restrictions](/docs/website-settings#configuring-player-restrictions) or by [adding the player to the bypass list](/docs/website-settings#bypass-registration-restrictions).
-
-## ETF2L account is banned or blacklisted
-
-If tf2pickup.org site enforces having a registered ETF2L account, they cannot be banned or blacklisted, otherwise player registration will fail.
+Below you can find more details for problems that may occur upon player registration. In all cases, site admins can skip verifications by [turning off the registration requirements](/docs/website-settings#registration) or by [adding the player to the bypass list](/docs/website-settings#bypass-registration-restrictions).
 
 ## ETF2L account does not exist
 

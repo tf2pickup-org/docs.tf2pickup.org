@@ -4,7 +4,7 @@ title: Final touches
 
 ## Adding site rules
 
-You definitely want to define what things are allowed and what not, and because of that you should define site rules. You can do so through the Admin Panel. All instructions here are written in Markdown (based on [Marked.js](https://marked.js.org/)). Edits should be done on left side of the page, right one shows up a rule page preview.
+You definitely want to define what things are allowed and what not, and because of that you should define site rules. You can do so through the Admin Panel. Go to **Admin panel → Rules & privacy policy**. The rules are written in Markdown (based on [Marked.js](https://marked.js.org/)) and shown to players as written.
 
 :::caution
 We discourage you from using inline HTML formatting, since it's buggy.
@@ -18,7 +18,7 @@ After setting up the rules, they will show up in a popup for every user joining 
 
 ## Reviewing the privacy policy
 
-Please take a look at the privacy policy document; it is accessible for the users using a link at the bottom of the webpage and can be edited via the admin panel. The only thing you need to change is the link to your website, as by default it is set to [tf2pickup.pl](https://tf2pickup.pl):
+Please take a look at the privacy policy document; it is accessible for the users using a link at the bottom of the webpage and can be edited in the **Privacy policy** tab of **Admin panel → Rules & privacy policy**. The only thing you need to change is the link to your website, as by default it is set to [tf2pickup.pl](https://tf2pickup.pl):
 
 ![edit-privacy-policy](/img/content/final-touches/edit-privacy-policy.png)
 
@@ -53,17 +53,18 @@ If you have any static servers, they will show up on the list.
 ### serveme.tf integration settings
 
 :::info
-serveme.tf servers are being used in pickup games **only** if no static game servers are assigned to the site.
+When a game starts, the site picks a free static game server first. serveme.tf servers are reserved only when no static game server is free.
 :::
 
-Provided you have a valid serveme.tf API key set in your `.env` file, _serveme.tf integration settings_ becomes available:
+Provided you have a valid serveme.tf API key set in your `.env` file, the **serveme.tf** section of **Admin panel → Game servers** becomes available:
 
 ![configure-serveme-integration](/img/content/final-touches/configure-serveme-integration.png)
 
 Here you can configure:
 
 - **Preferred region** — pick the region closest to your players. If a server from the preferred region is not available, another one will be used instead.
-- **Banned game server name patterns** — exclude servers whose names contain any of the listed patterns from being reserved.
+- **Preferred server** — the name of a server to always pick when it is available.
+- **Banned game server name patterns** — exclude servers whose names contain any of the listed patterns from being reserved automatically. The patterns don't apply to the preferred server, which is picked even if its name matches one, nor to a server an admin picks by name when reassigning a game server.
 
 ### tf2-quick-server integration
 
@@ -77,7 +78,7 @@ TF2_QUICK_SERVER_CLIENT_ID=your_client_id
 TF2_QUICK_SERVER_CLIENT_SECRET=your_client_secret
 ```
 
-Contact the tf2-quick-server team to obtain credentials. Once set, the integration status is shown in **Admin Panel → Game servers**. When reassigning a game server to a game, the server list will include a **TF2 Quick Server** section. You can either select an existing quick server that is already running, or choose **Create new server** and pick the region closest to your players.
+Contact the tf2-quick-server team to obtain credentials. Once set, **Admin Panel → Game servers** shows a **TF2 QuickServer** section, where you pick the region new servers are created in and, under **Advanced**, how long to wait for a new server before giving up. When reassigning a game server to a game, the server list will include a **TF2 Quick Server** section. You can either select an existing quick server that is already running, or choose **Create new server** and pick the region closest to your players.
 
 Available regions: São Paulo, Santiago, Bogotá, Chicago, Frankfurt, Sydney.
 
@@ -89,9 +90,9 @@ tf2-quick-server can be used alongside static servers and serveme.tf. The site u
 
 SourceTV runs on the same machine (and therefore the same IP address) as the game server, so the SourceTV connect string shown to non-participants exposes the game server's address. This can be scraped and abused for DDoS attacks. To mitigate this, **Admin Panel → Game servers** includes a **Hide server info from spectators** setting with three modes:
 
-- **never** — show connect info to everyone (the previous behavior).
-- **auto** *(default)* — hide connect info only for non-serveme.tf servers. serveme.tf has built-in DDoS protection, so reservations there stay visible.
-- **always** — hide connect info for all servers.
+- **Auto** *(default)* — hide connect info only for non-serveme.tf servers. serveme.tf has built-in DDoS protection, so reservations there stay visible.
+- **Always hide** — hide connect info for all servers.
+- **Never hide** — show connect info to everyone (the previous behavior).
 
 When connect info is hidden, non-participants see `hidden` instead of the SourceTV connect string, and the **watch stv** button is removed for them.
 
@@ -116,22 +117,22 @@ After the site start, you may want to add admins in order to make site moderatio
 
 ![run-diagnostics](/img/content/final-touches/player-roles.png)
 
-For setting a whitelist [look there](/docs/website-settings#server-whitelist), map pool settings can be seen [there](/docs/website-settings#map-pool-settings), and [there](/docs/the-most-common-tasks#setting-up-player-skills) you can look at for the skill setup.
+For setting a whitelist [look there](/docs/website-settings#server-whitelist), map pool settings can be seen [there](/docs/website-settings#maps), and [there](/docs/the-most-common-tasks#setting-up-player-skills) you can look at for the skill setup.
 
 ## Set up voice chat settings
 
-These settings can be set by superusers only. There are three options to set it up:
+Go to **Admin panel → Voice server**. There are three options to set it up:
 
 ![voice-chat-settings](/img/content/final-touches/voice-chat-settings.png)
 
 - **Disabled** - disables voice connect link entirely on the pickup page,
 - **Static link** - the voice chat button redirects to the address defined in the `Static link` field,
-- **Mumble** - allows for defining Mumble server configuration. There are three values to set:
-  - URL - IP/domain name address of the server
-  - Port - port used by the Mumble server
-  - Password (optional) - password needed to log onto the Mumble server
-  - Channel name - defines the parent channel for the pickups
-  - Verify players automatically - lets the bot verify players by their Mumble certificate and only let a game's players into its channels, see [Mumble player verification](/docs/mumble-verification)
+- **Mumble** - allows for defining Mumble server configuration:
+  - Server URL - address and port players connect to
+  - Server password (optional) - password needed to log onto the Mumble server
+  - Channel name - game channels are created inside this channel
+  - Verify players automatically - while a game is running, only its players can join its channels; they are recognized by their Mumble certificate. Site admins whose certificate is registered on the Mumble server can join them too, and once the game ends its channels are open to everyone. When off, who can join is up to the Mumble server's own permissions. See [Mumble player verification](/docs/mumble-verification)
+  - Under **Advanced**: Internal server URL (optional, the address the bot uses when it differs from the public one) and Bot username
 
 For more details about Mumble bot setup, check [this](/docs/site-components-deployment#mumble-server-setup).
 
@@ -139,44 +140,41 @@ For more details about Mumble bot setup, check [this](/docs/site-components-depl
 
 In order to prepare better for the site launch, you can prepare a list of players in CSV (comma separated values) containing players' Steam IDs and skills they are supposed to have. In that case, when they register on the website, they should have skills set already as values defined during the import.
 
-CSV syntax should be as following for each gamemode:
+Skills can be imported for the skill-balanced gamemodes only: 6v6, 9v9 and 4v4. bball, ultiduo and ultitrio teams are random, so players have no skill there.
+
+The file needs a header row: `steamId`, an optional `name` column, and one column per class of the gamemode. A row replaces the player's whole skill in that gamemode, so an empty class cell removes that class's skill: to change only some classes, start from an export and keep the values you don't want to change. Exporting first also gives you the right columns. The header for each gamemode:
 
 - 9v9 (Highlander)
 
 ```csv
-steamid64,scout,soldier,pyro,demoman,heavy,engineer,medic,sniper,spy
+steamId,name,scout,soldier,pyro,demoman,heavy,engineer,medic,sniper,spy
 ```
 
 - 6v6
 
 ```csv
-steamid64,scout,soldier,demoman,medic
+steamId,name,scout,soldier,demoman,medic
 ```
 
-- Ultiduo
+- 4v4
 
 ```csv
-steamid64,soldier,medic
-```
-
-- BBall
-
-```csv
-steamid64,soldier
+steamId,name,scout,soldier,demoman,medic
 ```
 
 An example list for Highlander is:
 
 ```csv
-76561198011558250,1,2,3,4,5,6,7,8,9
-76561198074409147,2,4,5,6,5,6,7,6,11
+steamId,name,scout,soldier,pyro,demoman,heavy,engineer,medic,sniper,spy
+76561198011558250,player1,1,2,3,4,5,6,7,8,9
+76561198074409147,player2,2,4,5,6,5,6,7,6,11
 ```
 
 :::important
 In order to avoid problems, make sure your file is saved as UTF-8 coded text file.
 :::
 
-To import skills, open `Import player skill` settings, put a CSV formatted file into a proper field and click **Upload**.
+To import skills, go to **Admin panel → Skill → Import and export**, pick the gamemode's tab, choose the CSV file and click **Upload and preview**. Check the changes in the preview, including skills that would be removed, then click **Apply** to save them. Players who haven't registered yet get their skills when they register.
 
 ## Host system updates
 
@@ -452,7 +450,7 @@ This is probably the easiest way to replicate backups and it's called rsync over
 In order to restore backups, you have to choose the dump you would like to restore. Let's assume the filename of the backup archive is `tf2pickup-2023-05-01.dump.gz`. In that case you need to execute:
 
 ```bash
-docker exec tf2pickup-eu_mongodb_1 '/bin/bash' -c \
+docker exec -i tf2pickup-eu_mongodb_1 '/bin/bash' -c \
     "mongorestore \
     -u tf2pickup \
     -p yoursuperfunnypassword \

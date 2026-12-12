@@ -6,15 +6,15 @@ Here you can find a list of the tasks admins perform on the site:
 
 ## Clearing the queue
 
-If you need to reset the queue instantly — for example during a test, or when players are unresponsive — use the **Clear queue** button in the queue header. This button is only visible to admins.
+If you need to reset an auto queue instantly — for example during a test, or when players are unresponsive — use the **Clear queue** button in the queue header. This button is only visible to admins. Captain queues don't have it.
 
-Clicking it will ask for confirmation before proceeding. Once confirmed, all players are removed from their queue slots. A notification is sent to the admin Discord channel with your name and the number of players removed. The map vote and queue state are preserved.
+Clicking it will ask for confirmation before proceeding. Once confirmed, all players are removed from their queue slots. A notification is sent to the admin Discord channel with your name and the number of players removed. The maps to vote for stay the same, but the removed players' votes are cleared, and a queue in the ready-up state goes back to waiting.
 
 ![clear-queue](/img/content/common-tasks/clear-queue.png)
 
 ## Scramble maps
 
-You may want to scramble the maps if one of the maps is played too often. You can do so by clicking this button in the Admin panel:
+You may want to scramble the maps of an auto queue if one of the maps is played too often. Go to **Admin panel → Queues**, open the queue, pick the **Maps** tab and click **Scramble**. Captain queues have no map vote, so they have no **Scramble** button:
 
 ![scramble-maps](/img/content/common-tasks/scramble-maps.png)
 
@@ -52,7 +52,7 @@ Force ended games do not count in the player statistics.
 
 ## Setting up player skills
 
-This is probably the most important task of every single pickup admin. Pickup games on tf2pickup.org are based on skills - values assigned to players in order to define their skill on certain classes, depending on a gamemode used on a website. These are integer values between [-9007199254740991 and 9007199254740991](https://www.tektutorialshub.com/typescript/typescript-number-min-max-safe-values/). Any range of values can be used in order to define skills for players. These skill values are used by the pickup site in order to balance out teams for the pickup games, so after all people add and ready up in the queue, the pickup server will calculate the most balanced teams based on skill values of players who added up on certain classes.
+This is probably the most important task of every single pickup admin. Auto queues of the skill-balanced gamemodes (6v6, 9v9 and 4v4) are based on skills - values assigned to players in order to define their skill on certain classes, per gamemode. bball, ultiduo and ultitrio teams are random, and captain queues are picked by their captains. These are integer values between [-9007199254740991 and 9007199254740991](https://www.tektutorialshub.com/typescript/typescript-number-min-max-safe-values/). Any range of values can be used in order to define skills for players. These skill values are used by the pickup site in order to balance out teams for the pickup games, so after all people add and ready up in the queue, the pickup server will calculate the most balanced teams based on skill values of players who added up on certain classes.
 
 ### Balancing target
 
@@ -80,13 +80,13 @@ If you add up individual player values per team, you will end up with this:
 
 This is pretty much the expected result.
 
-If you won't assign skill for a player - they will get skill values defined in a default skill table, where it's 0 by default. Default skills are assigned to a player right after their registration on site - regardless if they joined the site themselves or the registration was forced by an admin.
+If you don't assign a skill to a player, the site uses the default skill of that gamemode and class (see [Defining default skill values](#defining-default-skill-values)), which is 1 until you change it. The default isn't saved to the player, so changing it applies to every player without a skill of their own.
 
 ### Assigning skills to a player
 
 When an admin views a player's profile, a skill editing toolbox is displayed directly on the page. It shows input fields for each game class, a win-loss chart, and a save button.
 
-If [player verification](/docs/website-settings#configuring-player-restrictions) is enabled, the toolbox also shows a **Player verified** checkbox. Checking it allows the player to join the queue; unchecking it revokes that permission immediately.
+If [player verification](/docs/website-settings#player-verification) is enabled, the toolbox also shows a **Player verified** checkbox. Checking it allows the player to join queues that require verification; unchecking it revokes that permission, unless the player is verified again automatically (see [Player verification](/docs/website-settings#player-verification)).
 
 ![set-skills-for-a-player](/img/content/common-tasks/set-skills-for-a-player.png)
 
@@ -94,7 +94,7 @@ Adjust the values for each class and click `Save`. You can also click `Reset` to
 
 ### Skill suggestions (experimental)
 
-When the **Skill suggestions** option is enabled in [Player Restrictions](/docs/website-settings#configuring-player-restrictions), the admin toolbox shows small arrows next to class skill inputs where a player's in-game performance consistently suggests a miscalibration:
+When the **Skill suggestions** option is enabled on the [Skill page](/docs/website-settings#skill), the admin toolbox shows small arrows next to class skill inputs where a player's in-game performance consistently suggests a miscalibration:
 
 - **↑ arrow** — the player's performance on that class consistently suggests the skill value may be set too low.
 - **↓ arrow** — the player's performance on that class consistently suggests the skill value may be set too high.
@@ -102,7 +102,7 @@ When the **Skill suggestions** option is enabled in [Player Restrictions](/docs/
 Suggestions require at least 10 games on the class to appear. After you manually adjust a player's skill, suggestions for that class are silenced for 3 games to give the change time to take effect.
 
 :::note
-This feature is experimental. It can be toggled from the Player Restrictions page in the admin panel.
+This feature is experimental. It can be toggled on the **Admin panel → Skill** page.
 :::
 
 ### Reviewing skills in the queue
@@ -111,13 +111,13 @@ When you hover over a player's name in a queue slot, a tooltip shows their skill
 
 ### Defining default skill values
 
-Default player skill values are configured in the admin panel under `Player restrictions`. Scroll down to the default skill section, set the values for each class, and save.
+Default player skill values are configured in **Admin panel → Skill**. Set the values for each class of each gamemode, and save. Only gamemodes that one of your enabled queues uses and that balance teams by skill (6v6, 9v9 and 4v4) are listed; bball, ultiduo and ultitrio teams are random, so they have no skill.
 
-![player-restrictions](/img/content/website-settings/player-restrictions.png)
+![skill](/img/content/website-settings/skill.png)
 
 ### Reviewing skill values
 
-You can export all player skills as a CSV file from the admin panel under `Skill import/export`. This lets you review and edit skill values in a spreadsheet application.
+You can export player skills as a CSV file from **Admin panel → Skill → Import and export**, one skill-balanced gamemode (6v6, 9v9 or 4v4) at a time. This lets you review and edit skill values in a spreadsheet application, and import them back (see [Importing skills](/docs/final-touches#importing-skills)). A row replaces the player's whole skill in that gamemode, so an empty class cell removes that class's skill: to change only some classes, start from an export and keep the values you don't want to change.
 
 ![skill-table](/img/content/common-tasks/skill-table.png)
 
